@@ -711,6 +711,7 @@ export class VillageScene extends Phaser.Scene {
         existing.setStatus(agent.status);
         existing.setErrorTimestamp(agent.lastErrorAt);
         existing.setModel(agent.model);
+        existing.setName(agent.name); // reflect /rename (and any later name change) live
 
         const currentBuildingId = this.heroBuildingMap.get(agent.id);
 

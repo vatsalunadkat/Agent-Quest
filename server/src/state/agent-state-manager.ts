@@ -80,6 +80,8 @@ function isSubagentSessionId(sessionId: string): boolean {
 
 export class AgentStateManager {
   private agents = new Map<string, AgentState>();
+  /** sessionId -> /rename custom title, so it persists over the auto slug on later events. */
+  private customTitles = new Map<string, string>();
   /** Per-agent set of assistant message ids whose usage has already been counted. */
   private countedUsageIds = new Map<string, Set<string>>();
   private classIndex = 0;
@@ -120,6 +122,11 @@ export class AgentStateManager {
       if (existing === undefined) return null;
       if (event.currentTask !== undefined) {
         existing.currentTask = event.currentTask;
+      }
+      // /rename: record + apply the custom title so it persists over later slug-bearing events.
+      if (event.customTitle !== undefined && event.customTitle.length > 0 && !isSubagentSessionId(existing.id)) {
+        this.customTitles.set(existing.id, event.customTitle);
+        existing.name = event.customTitle;
       }
       return { agent: existing, isNew: false };
     }
@@ -524,7 +531,10 @@ export class AgentStateManager {
     // Subagents keep their filename-derived name — the event's slug is the
     // parent session's slug (copied verbatim) and would be misleading.
     if (!isSubagentId(agent.id)) {
-      if (event.slug !== undefined) {
+      const customTitle = this.customTitles.get(agent.id);
+      if (customTitle !== undefined) {
+        agent.name = customTitle; // /rename name wins over the auto slug
+      } else if (event.slug !== undefined) {
         agent.name = event.slug;
       } else if (looksLikeSessionPrefix(agent.name) && event.cwd !== undefined) {
         agent.name = cwdBasename(event.cwd);

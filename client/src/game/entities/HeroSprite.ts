@@ -305,6 +305,11 @@ export class HeroSprite {
     }
   }
 
+  /** Update the hero's name label (e.g. after a /rename). Text-only; no layout/asset change. */
+  setName(name: string): void {
+    this.nameText.setText(name);
+  }
+
   /** Update the displayed activity label and internal state. */
   setActivity(activity: AgentActivity): void {
     this.currentActivity = activity;

@@ -34,7 +34,7 @@ const CLIENT_URL = process.env.CLIENT_URL ?? 'http://localhost:4445';
 const LAN_ENABLED = /^(1|true|yes|on)$/i.test(process.env.AGENT_QUEST_LAN ?? '');
 const IDLE_THRESHOLD_MS = 5 * 60_000;       // 5 minutes without events → idle
 const COMPLETED_THRESHOLD_MS = 30 * 60_000; // 30 minutes idle → completed
-const STALE_THRESHOLD_MS = 2 * 60 * 60_000; // 2 hours completed → remove (keep min 5)
+const STALE_THRESHOLD_MS = 60_000;          // 60s after completing → remove (was 2h) so finished workflow subagents don't linger
 const SESSION_MAX_AGE_MS = 3 * 60 * 60_000; // skip JSONL files older than 3h on startup
 const MIN_VISIBLE_AGENTS = 5;               // always keep at least 5 agents visible
 // Subagents have no pidfile, so we lean on the `busy` flag (set by JSONL tool

@@ -62,6 +62,8 @@ export function extractFileFromToolUse(
 export interface ParsedEvent {
   sessionId: string;
   slug: string | undefined;
+  /** Custom session title set via /rename (Claude writes it on a `custom-title`/`agent-name` line). */
+  customTitle?: string;
   timestamp: number;
   activity: AgentActivity;
   toolCalls: ToolCall[];
@@ -122,6 +124,33 @@ export function parseJsonlLine(raw: string): ParsedEvent | null {
     parsed = JSON.parse(raw) as JsonlLine | LastPromptLine;
   } catch {
     return null;
+  }
+
+  // /rename writes a standalone `custom-title` (or `agent-name`) line. Surface it as a
+  // name-only update (isResumeHint so the state manager renames an existing hero without
+  // creating an agent or touching any lifecycle timer). Server-side only — no map impact.
+  const lineType = (parsed as { type?: string }).type;
+  if (lineType === 'custom-title' || lineType === 'agent-name') {
+    const o = parsed as { sessionId?: unknown; customTitle?: unknown; agentName?: unknown };
+    const title =
+      typeof o.customTitle === 'string' && o.customTitle.length > 0
+        ? o.customTitle
+        : typeof o.agentName === 'string' && o.agentName.length > 0
+          ? o.agentName
+          : undefined;
+    if (title === undefined || typeof o.sessionId !== 'string') return null;
+    return {
+      sessionId: o.sessionId,
+      slug: undefined,
+      customTitle: title,
+      timestamp: 0,
+      activity: 'idle',
+      toolCalls: [],
+      file: undefined,
+      command: undefined,
+      cwd: undefined,
+      isResumeHint: true,
+    };
   }
 
   if (parsed.type === 'last-prompt') {

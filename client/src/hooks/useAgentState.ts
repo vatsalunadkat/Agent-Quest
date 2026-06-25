@@ -42,11 +42,9 @@ export function useAgentState(): AgentStateHook {
         break;
 
       case 'agent:complete':
-        setAgents((prev) =>
-          prev.map((a) =>
-            a.id === event.id ? { ...a, status: 'completed' as const, currentActivity: 'idle' as const } : a,
-          ),
-        );
+        // Server removed this agent (finished + past retention) — drop it entirely so
+        // finished workflow subagents don't pile up in the village/roster.
+        setAgents((prev) => prev.filter((a) => a.id !== event.id));
         break;
 
       case 'activity:log':
